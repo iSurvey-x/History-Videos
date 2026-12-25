@@ -1,0 +1,64 @@
+name: Render History Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      script_path:
+        description: 'Path to script file in scripts/'
+        required: true
+        default: 'scripts/stage1-test.txt'
+        type: string
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system tools (ffmpeg + Chromium libraries)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            ffmpeg \
+            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 \
+            libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+            libgbm1 libasound2t64 libpango-1.0-0 libcairo2 libgtk-3-0
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Cache Remotion Chromium binary
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules/.remotion
+            ~/.cache/remotion
+          key: remotion-browser-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Type-check TypeScript
+        run: npm run typecheck
+
+      - name: Ensure Remotion headless browser
+        run: npx remotion browser ensure
+
+      - name: Render video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node src/pipeline/build.mjs --script "${{ inputs.script_path }}"
+
+      - name: Upload MP4 artifact (kept 1 day)
+        uses: actions/upload-artifact@v4
+        with:
+          name: history-video-mp4
+          path: out/*.mp4
+          retention-days: 1
+          if-no-files-found: error

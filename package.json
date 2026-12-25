@@ -1,0 +1,29 @@
+{
+  "name": "history-videos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automated layered-SVG history video renderer using Remotion, ffmpeg, and Gemini 3.8 Flash TTS",
+  "type": "module",
+  "scripts": {
+    "build:sfx": "node assets/sfx/generate-sfx.mjs",
+    "pipeline": "node src/pipeline/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "studio": "remotion studio src/video/index.ts",
+    "render:short": "remotion render src/video/index.ts ShortVideo out/video.mp4",
+    "render:long": "remotion render src/video/index.ts LongVideo out/video.mp4"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.551",
+    "@remotion/cli": "4.0.551",
+    "@remotion/renderer": "4.0.551",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.551"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,6 @@
+TITLE: Pull Up a Coffin
+FORMAT: short
+
+MONK: It won't FIT! [crypt | monk | push coffin]
+SAGE: Push harder. [crypt | sage | lean in]
+SAGE: Caw. Pull up a coffin. [crypt | sage | title card]
