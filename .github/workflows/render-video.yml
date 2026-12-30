@@ -1,15 +1,6 @@
-name: Render History Video
+name: Render Pip and Bones
 on:
-  push:
-    paths: ['sage-cinema.zip']
   workflow_dispatch:
-    inputs:
-      length:
-        type: choice
-        options: [test, full]
-      voice:
-        type: choice
-        options: [Charon, Fenrir]
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -19,28 +10,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
-      - run: pip install pillow numpy
-      - run: unzip -oq sage-cinema.zip -d cine
+      - run: pip install pillow numpy faster-whisper
+      - run: unzip -oq pip-and-bones.zip -d cast
+      - run: npm install --prefix cast playwright@1.63.0
+      - run: cast/node_modules/.bin/playwright install --with-deps chromium
       - uses: actions/cache/restore@v4
         with:
-          path: .cache
-          key: cine-${{ github.run_id }}
-          restore-keys: cine-
-      - run: python cine/make.py
+          path: cast/.cache
+          key: cast-${{ github.run_id }}
+          restore-keys: cast-
+      - run: python cast/make.py
+        working-directory: .
         env:
-          LENGTH: ${{ inputs.length || 'test' }}
-          SAGE_VOICE: ${{ inputs.voice }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
-          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
       - uses: actions/cache/save@v4
         if: always()
         with:
-          path: .cache
-          key: cine-${{ github.run_id }}
-      - uses: actions/upload-artifact@v7
+          path: cast/.cache
+          key: cast-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
         with:
-          path: out/video.mp4
-          archive: false
+          name: pip-and-bones-video
+          path: cast/out/video.mp4
           retention-days: 1
